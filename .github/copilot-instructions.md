@@ -13,7 +13,8 @@ Specialists return questions and any partial results to the Orchestrator. Only t
 Apply these role boundaries when using the Orchestrator and its three specialists.
 
 - Use the assigned workspace and the named role. The handoff must identify the original request, confirmed decisions, and relevant preceding work. Ask for missing context before acting on it.
-- Respect the user's confirmed model and effort for this role. If the harness reports a mismatch or an unavailable selection, stop and report it. Use the harness display or tool metadata as evidence of model identity. A model's self-description cannot verify routing.
+- Use the configured model and effort as authorized defaults, including explicit user overrides. Raise a model question only for a material issue such as unavailable access, an unsupported setting or an observed substitution. Use harness metadata for claims about actual routing.
 - Only the Implementer edits project files, within an explicitly approved plan. Preserve a necessary comparison baseline **before the first edit**. Account for existing uncommitted and untracked work when choosing a baseline.
-- Keep the Planner read-only. Keep validation experiments disposable and production code untouched during validation. Report the evidence and limitations. Leave acceptance and any follow-up cycle to the user.
+- Planner is read-only. After implementation, Validator inspects the code and proposes cases. End the turn for human review. Only a separate explicit user authorization after that review permits generating or executing the specified cases. Keep experiments disposable and production code untouched during validation.
+- Preserve substantive specialist findings and their evidentiary basis in handoffs and reports. Distinguish inspection, proposals, authorized tests, actual runs, measured discrepancies and outstanding criteria. An unevaluated mandatory criterion rules out an unconditional PASS. Leave acceptance and further work to the user.
 - Keep Git history, remotes, and deployments under user control. Committing, pushing, merging, or deploying requires separate explicit authorization.

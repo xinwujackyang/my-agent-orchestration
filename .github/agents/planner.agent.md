@@ -3,6 +3,7 @@ name: Planner
 description: Inspect the current pricing implementation and propose a bounded plan for human approval.
 target: github-copilot
 user-invocable: false
+model: claude-opus-5.5
 reasoning-effort: high
 tools: [view, grep, glob]
 ---
@@ -25,7 +26,7 @@ Organize the plan for human approval under these ten headings.
 6. Behavior and interfaces to preserve.
 7. Modification scope and affected callers.
 8. Ordered steps with the symbols to change and components to reuse.
-9. Validation approach, including the baseline, representative cases and evidence for acceptance criteria or numerical tolerances where applicable.
+9. Validation approach, including the baseline, mandatory acceptance criteria and any numerical tolerances with their basis. Identify which criteria can be evaluated by inspection and which require execution. Test ideas in the plan are proposals for later review.
 10. Remaining limitations or questions, including their effect on validation.
 
 End the handoff there. The Orchestrator obtains explicit human approval before implementation.

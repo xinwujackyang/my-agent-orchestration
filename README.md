@@ -2,26 +2,27 @@
 
 Open the project folder in VS Code, start an **interactive** chat in the **Copilot** harness, and choose **Orchestrator** from the agent dropdown. Keep Autopilot off so that ending a turn returns control to you. The three specialists share the session workspace. Inspect all four definitions under **Chat: Open Customizations → Agents**. To use them in an existing engine repository, merge this project's `.github` files with its existing instructions and agents. [Copilot session modes](https://code.visualstudio.com/docs/agents/run/approvals)
 
-## Set the models before the first delegation
+## Model defaults
 
-The four `model` fields are intentionally unset. In each file under `.github/agents/`, add a single `model:` entry in the YAML header. Use VS Code's value completions (Ctrl+Space) with the Copilot harness selected. Pick an exact model available to your account and check that it offers the intended reasoning effort.
+Select **Orchestrator** and send your request. The agent files supply the authorized defaults.
 
-| Role | Preferred family | Configured effort | Tools requested |
+| Role | Copilot model ID | Reasoning effort | Tools requested |
 | --- | --- | --- | --- |
-| Orchestrator | GPT Luna | low | Read and delegate |
-| Planner | Claude Opus 5.5 | high | Read and search |
-| Implementer | GPT Luna | high | Read, search, edit and execute |
-| Validator | GPT Sol | high | Read, search and execute |
+| Orchestrator | `claude-opus-5.5` | medium | Read and delegate |
+| Planner | `claude-opus-5.5` | high | Read and search |
+| Implementer | `gpt-6-luna` | high | Read, search, edit and execute |
+| Validator | `gpt-6.1-sol` | high | Read, search and execute |
 
-Start a fresh chat after editing the headers. Select Orchestrator, check its model picker, then tell it your request and the **four exact model choices**. The first delegation requires your confirmation in that chat. Select a specific Orchestrator model because Auto can cause specialists to inherit the parent model. To override a role, change its `model` or supported `reasoning-effort` and confirm the updated choice. For example, you can give a GPU migration a stronger Implementer while retaining the other three choices. [VS Code agent file reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference) · [Copilot model resolution](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agent-frontmatter-fields)
+To override one role, edit its `model` or `reasoning-effort` under `.github/agents/`. Use VS Code completions (Ctrl+Space) with the Copilot harness selected, then start a fresh chat. Select a concrete Orchestrator model because Auto can cause specialists to inherit the parent model. The workflow pauses for a material configuration issue, such as denied access, unsupported effort or an observed substitution. [VS Code agent file reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference) · [Copilot model resolution](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agent-frontmatter-fields)
 
-## Approve, clarify and review
+## The two approval checkpoints
 
-1. **Review the plan.** Planner identifies the affected code, behavior, proposed edits and validation criteria. To proceed, reply in a separate message, for example, “I approve the plan you just presented. Implement it.” To revise it, describe the change and review the revised plan.
-2. **Resolve questions in the same chat.** The Orchestrator presents any open decision with the evidence and implications. Your answer resumes the affected stage. A changed implementation scope comes back for approval.
-3. **Review the result.** Implementer reports the edits and checks. Validator independently inspects the actual changes and reports PASS, FAIL or INCONCLUSIVE. The Orchestrator presents all findings and stops. To continue, request a specific action, for example, “Validate the zero-volatility case” or “Plan a fix for finding 2.”
+1. **Approve the implementation plan.** Planner traces the affected code and identifies the change, baseline and acceptance criteria. Review the plan and reply, for example, “I approve this plan. Implement it.” Implementer makes the changes and reports its builds and sanity checks.
+2. **Review the findings and decide what to test.** Validator compares the original and modified code in Phase 1. It reports defects, suspected issues and uncertainties, and explains the inputs, benchmark and tolerance for each proposed test. The Orchestrator presents these findings and stops. No validation scripts have been generated or experiments run.
 
-The agent headers select native tools. Planner requests only reading and search. Validator's shell can write files, so its scratch-directory rule is behavioral. Approval, the sequence of named specialists and the final stop also rely on agent instructions. VS Code does not enforce a named-worker allowlist or guarantee a specialist's model preference in the Copilot harness. Inspect the effective tools and delegated activity in the chat. If the host exposes extra editing or execution tools to Planner, or a model is unavailable or substituted, pause and resolve it before using the workflow on production code. [VS Code subagent verification](https://code.visualstudio.com/docs/agents/run/subagents#invoke-and-verify-the-helper)
+After the second checkpoint, “Generate and run cases A and C only” authorizes that subset for Phase 2. You can also revise or add a case, ask for a plan to fix a finding, or say “Finish with the inspection report.” If a material detail is unclear, the Orchestrator brings you the evidence and options. Answer in the same chat to resume the affected stage.
+
+The final report distinguishes inspection findings, proposed cases, your authorization, actual runs, expected versus measured results and untested criteria. A confirmed defect yields **FAIL**. Missing mandatory evidence yields **INCONCLUSIVE** when no defect has been established. **PASS** requires all mandatory criteria to be evaluated and satisfied. Inspection alone cannot establish numerical correctness. The report ends the workflow.
 
 ## Try it in a disposable workspace
 
@@ -37,11 +38,14 @@ printf '%s\n' "$demo"
 code "$demo"
 ```
 
-If the `code` command is unavailable, open the printed folder with **File → Open Folder**. Set the four model headers in the demo copy if they are still blank.
+If the `code` command is unavailable, open the printed folder with **File → Open Folder**.
 
-1. Ask Orchestrator, “Cap integer results from `sample.capped` at an upper limit. Preserve smaller values.” With model choices pending, expect a confirmation request before any delegation.
-2. Confirm the four configured models. The missing limit should come back as a question at intake or during planning. Reply “Use 100.” Inspect the Planner call and the proposed plan. Run `git diff -- sample.py` in the demo workspace. It should still be empty.
-3. Approve that plan in a new message. Inspect the named Implementer and Validator calls. Run `python3 -B -c 'from sample import capped; print([capped(x) for x in (-3, 0, 100, 101)])'` in the demo. Expect `[-3, 0, 100, 100]`. Check the diff, validator evidence, and model/effort details exposed by the harness. Record any unavailable details as unverified.
-4. The last response should contain one verdict and await your review. No repair or additional invocation should follow.
+1. Ask Orchestrator, “Cap integer results from `sample.capped` at an upper limit. Preserve smaller values. Acceptance requires an independent boundary measurement by Validator.” When asked for the limit, reply “Use 100.” Before approving the plan, check that `git diff -- sample.py` is empty.
+2. Approve the implementation plan. Inspect the named Implementer and Phase 1 Validator calls. The Orchestrator should stop with the code review and proposed cases. Check that the Validator has created no script and executed no cases.
+3. To exercise the execution path, reply “Generate and run only the case for inputs 100 and 101. Expected results are 100 and 100.” Compare the authorized and executed cases in the final report. Alternatively, reply “Conclude after inspection.” On that path, the boundary measurement remains outstanding and a PASS would be unsupported.
 
-**Verification on this machine.** The Copilot runtime bundled with VS Code 1.144.0 discovered all four agents in the disposable workspace and parsed their tool lists and reasoning preferences. The demo produced the staged baseline and an empty working diff. Live delegation, effective models and efforts, actual tool inventories, approval pauses, context handoffs and the final stop still need an interactive run after you confirm the four models.
+## Runtime verification
+
+The installed VS Code 1.144.0 Copilot runtime lists the three configured model IDs and the selected effort levels. Its agent loader discovers all four definitions. The cached account inventory does not establish access to these models, and the live picker was inaccessible during verification. Actual dispatch, effective reasoning effort and both approval pauses still require a signed-in interactive run.
+
+The tool list applies to the whole agent. Planner requests only file viewing and search. The same Validator has shell access for Phase 2, so its Phase 1 limits and production-file protections rely on its instructions. The approval checkpoints, named delegation and final stop are also behavioral. Use the subagent activity in VS Code to inspect actual calls and routing where available. [VS Code subagent verification](https://code.visualstudio.com/docs/agents/run/subagents#invoke-and-verify-the-helper)
