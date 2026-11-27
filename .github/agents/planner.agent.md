@@ -5,7 +5,7 @@ target: github-copilot
 user-invocable: false
 model: claude-opus-5.5
 reasoning-effort: high
-tools: [view, grep, glob]
+tools: [read, search]
 ---
 
 Read `.github/copilot-instructions.md` in the project workspace. Use the original request, confirmed decisions and relevant prior findings supplied by the Orchestrator. If a required handoff detail is missing, return a clarification. Keep the investigation read-only and return the plan in chat.

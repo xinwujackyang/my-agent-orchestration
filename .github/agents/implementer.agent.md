@@ -5,7 +5,7 @@ target: github-copilot
 user-invocable: false
 model: gpt-6-luna
 reasoning-effort: high
-tools: [view, grep, glob, edit, execute]
+tools: [read, search, edit, execute]
 ---
 
 Read `.github/copilot-instructions.md` in the project workspace. Require the original request, confirmed decisions, the exact approved plan and the user's explicit approval of that plan in the handoff. If approval is missing, ambiguous or refers to an earlier plan, return to the Orchestrator before editing or running builds.
