@@ -1,5 +1,26 @@
 # Human-directed pricing-engine development
 
+## Use in Codex
+
+Open this repository as a Codex project and start a chat at the repository root. For another project, copy the [workflow skill](.agents/skills/orchestrated-development/SKILL.md) folder to `.agents/skills/orchestrated-development/` and the three [specialist files](.codex/agents/) to `.codex/agents/` in that repository. Start a fresh chat from the destination project.
+
+Start with a task such as:
+
+```text
+$orchestrated-development Plan support for zero volatility in the pricing engine.
+```
+
+1. Read the proposed plan. When ready, reply in the same chat, “I approve this plan. Implement it.”
+2. Review the Validator's inspection findings and proposed cases. To run a subset, reply “Generate and run cases A and C only,” using the IDs from your review. To close the task after inspection, reply “Finish with the inspection report.”
+
+The main chat is the Orchestrator and uses your selected Codex model. Specialists inherit the session's model and reasoning effort by default, subject to any Codex subagent defaults you already have. To set an override, add `model` and `model_reasoning_effort` to the relevant TOML file using values supported by your client.
+
+Codex subagents inherit the main session's sandbox and approval settings. The workflow's two approvals, Planner's inspection role, and Validator's phase limits are instructions. Use the same chat through both approvals so Codex can carry forward the approved plan and cases. [Codex custom agents](https://learn.chatgpt.com/docs/agent-configuration/subagents#custom-agents) · [Codex skills](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+
+To try the workflow on a small example, use the [disposable workspace below](#try-it-in-a-disposable-workspace). Open the folder in Codex and prefix the sample request with `$orchestrated-development`. Check that the diff is empty before plan approval and that the Phase 1 Validator stops before generating or running cases.
+
+## Use in VS Code Copilot
+
 Open the project folder in VS Code, start an **interactive** chat in the **Copilot** harness, and choose **Orchestrator** from the agent dropdown. Keep Autopilot off so that ending a turn returns control to you. The three specialists share the session workspace. Inspect all four definitions under **Chat: Open Customizations → Agents**. To use them in an existing engine repository, merge this project's `.github` files with its existing instructions and agents. [Copilot session modes](https://code.visualstudio.com/docs/agents/run/approvals)
 
 ## Model defaults
@@ -31,14 +52,14 @@ Run from this directory in a macOS or Linux shell. The staged file gives you a b
 ```sh
 demo=$(mktemp -d)
 cp -R .github "$demo/"
+cp -R .agents .codex "$demo/"
 git -C "$demo" init -q
 printf 'def capped(value):\n    return value\n' > "$demo/sample.py"
 git -C "$demo" add sample.py
 printf '%s\n' "$demo"
-code "$demo"
 ```
 
-If the `code` command is unavailable, open the printed folder with **File → Open Folder**.
+Open the printed folder in Codex or use **File → Open Folder** in VS Code.
 
 1. Ask Orchestrator, “Cap integer results from `sample.capped` at an upper limit. Preserve smaller values. Acceptance requires an independent boundary measurement by Validator.” When asked for the limit, reply “Use 100.” Before approving the plan, check that `git diff -- sample.py` is empty.
 2. Approve the implementation plan. Inspect the named Implementer and Phase 1 Validator calls. The Orchestrator should stop with the code review and proposed cases. Check that the Validator has created no script and executed no cases.
