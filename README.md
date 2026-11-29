@@ -2,7 +2,7 @@
 
 ## Use in Codex
 
-Open this repository as a Codex project and start a chat at the repository root. For another project, copy the [workflow skill](.agents/skills/orchestrated-development/SKILL.md) folder to `.agents/skills/orchestrated-development/` and the three [specialist files](.codex/agents/) to `.codex/agents/` in that repository. Start a fresh chat from the destination project.
+Open this repository as a Codex project and start a chat at the repository root.
 
 Start with a task such as:
 
@@ -21,7 +21,19 @@ To try the workflow on a small example, use the [disposable workspace below](#tr
 
 ## Use in VS Code Copilot
 
-Open the project folder in VS Code, start an **interactive** chat in the **Copilot** harness, and choose **Orchestrator** from the agent dropdown. Keep Autopilot off so that ending a turn returns control to you. The three specialists share the session workspace. Inspect all four definitions under **Chat: Open Customizations → Agents**. To use them in an existing engine repository, merge this project's `.github` files with its existing instructions and agents. [Copilot session modes](https://code.visualstudio.com/docs/agents/run/approvals)
+Open the project folder in VS Code, start an **interactive** chat in the **Copilot** harness, and choose **Orchestrator** from the agent dropdown. Keep Autopilot off so that ending a turn returns control to you. The three specialists share the session workspace. Inspect all four definitions under **Chat: Open Customizations → Agents**. [Copilot session modes](https://code.visualstudio.com/docs/agents/run/approvals)
+
+## Bundled skills
+
+Both harnesses discover the optional skills in [`.agents/skills/`](.agents/skills/) from the checkout. In standalone Codex, type `$` to select a skill. In VS Code Copilot, type `/`. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) · [Copilot project skill locations](https://code.visualstudio.com/docs/agent-customization/migrate-customizations#move-customizations-from-configured-locations) · [Copilot slash commands](https://code.visualstudio.com/docs/agent-customization/agent-skills#use-skills-as-slash-commands)
+
+- Ask the Orchestrator to use `grilling` to stress-test a design with dependent decisions.
+- Invoke `handoff` and `retro` explicitly. A file handoff requires a session with temporary-directory write access.
+- Use [`writing-for-agents`](.agents/skills/writing-for-agents/SKILL.md) when authoring or editing agent-facing instructions. If your harness has no dedicated Skill tool, read that local file for the first step of `retro`.
+
+## Copy to another codebase
+
+Merge [`.github/`](.github/), [`.codex/agents/`](.codex/agents/), and [`.agents/skills/`](.agents/skills/) into the same paths at the destination repository root. Review conflicts with existing agents, instructions, and skills. Carry over [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and start a fresh chat at the destination root.
 
 ## Model defaults
 
@@ -53,6 +65,7 @@ Run from this directory in a macOS or Linux shell. The staged file gives you a b
 demo=$(mktemp -d)
 cp -R .github "$demo/"
 cp -R .agents .codex "$demo/"
+cp THIRD_PARTY_NOTICES.md "$demo/"
 git -C "$demo" init -q
 printf 'def capped(value):\n    return value\n' > "$demo/sample.py"
 git -C "$demo" add sample.py

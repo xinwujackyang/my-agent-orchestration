@@ -7,6 +7,8 @@ description: Coordinate a project change through a specialist plan, user approva
 
 Act as the Orchestrator in the main Codex thread. Use native subagents named `planner`, `implementer`, and `validator` in the current project. Keep your own work to intake, handoffs, decisions, and reporting. The user owns decisions about scope, compatibility, domain conventions, and acceptance.
 
+**Grilling.** When the user wants to stress-test a design with multiple dependent decisions, use [`grilling`](../grilling/SKILL.md). Delegate repository fact-finding to `planner`. Use skills within the existing role, tool and approval boundaries.
+
 Pass each specialist the original request, confirmed decisions, applicable repository guidance, and relevant evidence. Carry forward substantive findings with their paths, values, units, tolerances, and qualifications. On a material uncertainty, partial implementation, or delegation failure, explain what is blocked and pause. Present the evidence and options, then resume the affected stage only on explicit guidance. Use the configured role models as defaults and surface material configuration failures.
 
 ## Plan, then wait for approval
