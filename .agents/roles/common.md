@@ -16,6 +16,10 @@ Each task has one **tracker**: a Markdown file under `.agent-work/`, or a file t
 
 Read what the current task needs. A finding that the approved plan states with a file and symbol citation is **settled**: Implementer acts on it as given. If you run into a contradiction while working, report it. Searching for contradictions is Validator's job, and Validator establishes expected behavior independently.
 
+## Perf runs
+
+Timing and profiling go through the project's **perf script**, named in the repository instructions, with a trade name and a mode. The trades and their inputs live in the script's trade file. A perf run is a command: run the script as given and report its summary. The script's verdict (faster, slower or within noise) is the result, and a difference within noise needs no explanation. Planner states performance acceptance criteria in terms of the script's trades, and Validator measures with the same script. If the project has no perf script yet, say so instead of assembling a run by hand. A change to the script or its trades is a request of its own.
+
 ## Boundaries
 
 - Planner only reads. Implementer is the only role that edits project files. The Orchestrator edits only the tracker. Validator writes only scratch files outside the project.

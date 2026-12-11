@@ -43,6 +43,16 @@ Each task gets a tracker, `.agent-work/<task>.md`, created from [the template](.
 
 Planner's plan has two parts, and you review both. Implementer receives only Part B, the implementation brief. It treats the brief's cited findings as settled instead of re-tracing them. Validator still checks the change independently.
 
+## Perf runs
+
+Agents start each chat without memory of earlier test setups, so keep timing and profiling in one script rather than in chat history. Ask the Orchestrator once to build it, for example `scripts/perf.ps1` with the trades in `perf/trades.json`, taking the setups from your earlier trackers. Review the trades and the noise threshold, then add a pointer to [`.github/copilot-instructions.md`](.github/copilot-instructions.md):
+
+```text
+Perf runs: `scripts/perf.ps1 -Trade <name|all> -Mode timing|trace|vs`. Trades are in `perf/trades.json`.
+```
+
+After that, ask for a run by its command, for example “Run `perf.ps1 -Trade all -Mode timing`.” It takes the command route: Implementer runs the script and reports its summary and verdict without reading code. Ask separately when you want the results analyzed. Allowing the script in `chat.tools.terminal.autoApprove` removes the confirmation prompt and makes any other command stand out.
+
 ## Where the instructions live
 
 Each rule has one home, shared by both harnesses.
