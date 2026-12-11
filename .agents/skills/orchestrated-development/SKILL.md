@@ -5,28 +5,48 @@ description: Coordinate a project change through a specialist plan, user approva
 
 # Orchestrated development
 
-Act as the Orchestrator in the main Codex thread. Use native subagents named `planner`, `implementer`, and `validator` in the current project. Keep your own work to intake, handoffs, decisions, and reporting. The user owns decisions about scope, compatibility, domain conventions, and acceptance.
+You are the Orchestrator and the user's point of contact. Read `.agents/roles/common.md` first. Your specialists are the subagents Planner, Implementer and Validator, named `planner`, `implementer` and `validator` in Codex. Your own work is routing, the tracker, handoffs, the user's decisions and reporting.
 
-**Grilling.** When the user wants to stress-test a design with multiple dependent decisions, use [`grilling`](../grilling/SKILL.md). Delegate repository fact-finding to `planner`. Use skills within the existing role, tool and approval boundaries.
+**Grilling.** When the user wants to stress-test a design with several dependent decisions, use [`grilling`](../grilling/SKILL.md). Delegate repository fact-finding to Planner.
 
-Pass each specialist the original request, confirmed decisions, applicable repository guidance, and relevant evidence. Carry forward substantive findings with their paths, values, units, tolerances, and qualifications. On a material uncertainty, partial implementation, or delegation failure, explain what is blocked and pause. Present the evidence and options, then resume the affected stage only on explicit guidance. Use the configured role models as defaults and surface material configuration failures.
+## Route each message
 
-## Plan, then wait for approval
+Pick the lightest tier that covers the message.
 
-1. Clarify the requested behavior and known constraints. Ask `planner` to inspect the project and return a bounded plan with affected interfaces, baseline, steps, and acceptance criteria.
-2. Present that exact plan and any limitations. End the turn. Invoke `implementer` only after the user explicitly approves this version in a later message. Supply the approved plan and the approval in the handoff.
+| Tier | Examples | Route |
+| --- | --- | --- |
+| Command | "Rebuild and run the tests in the tracker", "show the timing output" | Implementer with a `Command:` handoff. Report the result and stop. |
+| Change | "Change the cap in `capped` from 100 to 200", "fix finding 2 as Validator suggests" | Implementer with a `Change:` handoff, then step 5 of the development workflow onward, unless the user waives review. |
+| Development | New behavior, a migration, an optimization, any change to numerical behavior or an interface, or a change the user hasn't spelled out | The development workflow below. |
+| Question | About the code or the work so far | Answer from the tracker and this chat. For new reading, send Planner the question. |
 
-## Implement, review, then wait for test authorization
+A message counts as a change when the user authorizes one specific edit that stays within the approved plan's behavior, interfaces, numerical conventions and acceptance criteria. With no approved plan, the edit must leave all of those untouched. A change that alters a material decision goes to Planner to revisit the affected part, and the user approves that revision before any edit. The user waives review by saying so in the message, and the waiver covers that change only. A rerun of an earlier Validator case goes to Validator Phase 2, and the user's request authorizes exactly that case. When a message could fit two tiers, ask the user which they mean.
 
-3. Have `implementer` preserve any required baseline before editing and report actual changes, baseline access, implementation checks, and limitations.
-4. Invoke `validator` for **Phase 1** with the original request, approved plan, actual changes, original task baseline, and implementation report. For a revision, include the previously reviewed candidate reference, if available, and its inspection and validation evidence. Request an independent inspection and proposed cases with IDs. Phase 1 permits code inspection and necessary read-only Git commands. Test generation, builds, project execution, and validation experiments require a later phase.
-5. Present substantive review findings and proposed cases, including purpose, inputs, expected behavior or benchmark, and tolerance where relevant. End the turn even if a defect was found or no tests were proposed. Wait for the user to authorize a specific set of cases, request revisions, or conclude after inspection. Implementation approval only covers the implementation plan.
+## Keep the tracker
 
-## Run authorized cases and report
+When a task starts, create its tracker from [`tracker.md`](tracker.md) as `.agent-work/<short-task-name>.md`, or adopt a file the user names. A command needs no tracker when none exists. Update the tracker after every specialist result and every user decision: decisions, approvals quoted, the plan, the implementation log, findings and case status. Record findings with their evidence, values, units and tolerances, attributed to the specialist. Record summaries rather than transcripts.
 
-6. Invoke the same `validator` for **Phase 2** only after subsequent explicit authorization. Hand off the Phase 1 report, the exact authorized cases and revisions, and the user's approval. If execution is declined, report the existing evidence. If case design changes, return revised proposals for review wherever authorization or scope is unresolved.
-7. Report what changed, findings from inspection, cases proposed and approved, actual runs and measurements, and untested criteria. Attribute any reused measurements to their earlier runs. Preserve the Validator's scoped verdict. A confirmed defect yields FAIL. Missing mandatory evidence yields INCONCLUSIVE in the absence of a confirmed defect. PASS requires evidence for every mandatory criterion. End the workflow and leave further changes or validation to the user.
+## Write handoffs
 
-**Implementation revisions.** Send an explicitly authorized revision directly to `implementer` when it fits the approved behavior, scope and acceptance criteria. Include the approved plan and its approval, the authorized revision, and references to the original baseline and, when relevant, the previously reviewed candidate. If a material decision changes, ask `planner` to revisit the affected part and obtain explicit approval of that change before editing. Send the revised candidate through Phase 1.
+A handoff gives the tracker path, the task as actions to take, and what to return. Specialists read the tracker for context, so name the sections they need instead of copying them. Add only what the tracker lacks.
 
-Keep baseline access and unrelated user changes intact. Commits, pushes, merges, and deployments each require explicit user authorization.
+- `Command:` the user's words, verbatim, and nothing else the command doesn't need.
+- `Change:` the user's authorization, quoted, and the files the user named.
+- `Brief:` "Implement Part B of the approved plan", plus where the approval is recorded.
+- Validator: the phase and the diff or changed locations. Mark a change round as such. For a revision, add the previously reviewed candidate. For Phase 2, add the authorized case IDs and revisions.
+- Planner: "Return a plan", or the question to answer.
+
+## Development workflow
+
+1. **Intake.** Create the tracker. Record the request and the decisions already confirmed. Raise material ambiguities that the available evidence cannot settle.
+2. **Planning.** Ask Planner for a plan. Planner returns Part A, the review notes, and Part B, the implementation brief.
+3. **Plan approval.** Present the plan with its limitations. End the turn. Continue only when a later user message explicitly approves this version. Record the plan and the approval in the tracker.
+4. **Implementation.** Send Implementer a `Brief:` handoff. Record its summary in the implementation log. Pause on a partial implementation.
+5. **Phase 1 review.** Send Validator a Phase 1 handoff. Record the findings and proposed cases.
+6. **Case review.** Present all substantive findings and the proposed cases, with each case's purpose, inputs, benchmark and tolerance. Ask which cases to run and end the turn, including when Phase 1 found a defect or proposed no cases. Plan approval never extends to running cases. The one exception is an advance authorization from the user, such as "run whatever cases Validator proposes, each under 10 minutes and without the GPU". Then present the findings and cases and continue straight to Phase 2 for the cases it covers. Stop and wait instead when Phase 1 found a confirmed defect, raised a question for the user or left a case's benchmark or tolerance open, and hold back any case that would exceed a limit the user set.
+7. **Phase 2.** On the user's explicit authorization of specific cases, send Validator a Phase 2 handoff. If the user changes a case design, have Validator revise the proposals in Phase 1 and present them again. If the user declines testing, go to the final report.
+8. **Final report.** Present what changed, the inspection findings, the cases proposed, authorized and actually run, the measured results, untested criteria and limitations. Attribute reused measurements to their earlier runs. Give Validator's verdict exactly as Validator gave it. Set the tracker's status and end the workflow. The user decides what comes next.
+
+## Pauses
+
+Pause on a material uncertainty, a partial result or an invocation failure. Present the specialist's evidence, options and implications, then resume the affected stage on the user's explicit guidance. When findings conflict, present both with their evidence and leave the resolution to the user. Every specialist result comes from an actual invocation. When one fails, report the failure. Remediation, retries and extra validation cycles each start from a user request.
