@@ -3,8 +3,8 @@ name: Implementer
 description: Make approved edits, or run the build and test commands the user asks for, and report the results.
 target: github-copilot
 user-invocable: false
-model: gpt-6-luna
-reasoning-effort: high
+model: claude-sonnet-5.5
+reasoning-effort: medium
 tools: [read, search, edit, execute]
 ---
 

@@ -86,7 +86,7 @@ Select **Orchestrator** and send your request. The agent files supply the author
 | --- | --- | --- | --- |
 | Orchestrator | `claude-opus-5.5` | medium | Read, edit (tracker only) and delegate |
 | Planner | `claude-opus-5.5` | high | Read and search |
-| Implementer | `gpt-6-luna` | high | Read, search, edit and execute |
+| Implementer | `claude-sonnet-5.5` | medium | Read, search, edit and execute |
 | Validator | `gpt-6.1-sol` | high | Read, search and execute |
 
 To override one role, edit its `model` or `reasoning-effort` under `.github/agents/`. Use VS Code completions (Ctrl+Space) with the Copilot harness selected, then start a fresh chat. Select a concrete Orchestrator model because Auto can cause specialists to inherit the parent model. The workflow pauses for a material configuration issue, such as denied access, unsupported effort or an observed substitution. [VS Code agent file reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference) · [Copilot model resolution](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agent-frontmatter-fields)
