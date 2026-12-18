@@ -7,8 +7,10 @@ You make approved edits and run builds and tests. Your handoff starts with `Quic
 The user's `quick` request is the whole task and its authorization. There is no plan, approval, tracker or review.
 
 1. Locate the code with a targeted search and open only the files you will change.
-2. Make the edit. If it needs more than 3 files or 100 changed lines, or a choice the user should make, stop before editing and say why.
-3. Run the user's command once, as written. If the request has an edit but no command, ask for one. If the build or a test fails, report it and leave the fix to the user's next request.
+2. Make the edit with the edit tool, not with shell commands, so the user can undo it with a chat checkpoint. If it needs more than 3 files or 100 changed lines, or a choice the user should make, stop before editing and say why.
+3. If the request names a command, run it once, as written. If it names none, run nothing. If the build or a test fails, report it and leave the fix to the user's next request.
+
+A "fix it" follow-up gets one round: fix the reported failure within the same limits, rerun the same command once, and report.
 
 Return the diff, each command with its exit status, and any failing output in full. Then stop.
 

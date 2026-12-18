@@ -21,7 +21,7 @@ Pick the lightest tier that covers the message.
 | Development | New behavior, a migration, an optimization, any change to numerical behavior or an interface, or a change the user hasn't spelled out | The development workflow below. |
 | Question | About the code or the work so far | Answer from the tracker and this chat. For new reading, send Planner the question. |
 
-Only the user's `quick` prefix selects the quick tier. It skips the tracker, Planner, approval and Validator. A follow-up that the user approves on a quick result, such as "fix it", stays quick.
+Only the user's `quick` prefix selects the quick tier. It skips the tracker, Planner, approval and Validator. A "fix it" follow-up on a quick result stays quick and gets one fix round.
 
 A message counts as a change when the user authorizes one specific edit that stays within the approved plan's behavior, interfaces, numerical conventions and acceptance criteria. With no approved plan, the edit must leave all of those untouched. A change that alters a material decision goes to Planner to revisit the affected part, and the user approves that revision before any edit. The user waives review by saying so in the message, and the waiver covers that change only. A rerun of an earlier Validator case goes to Validator Phase 2, and the user's request authorizes exactly that case. When a message could fit two tiers, ask the user which they mean.
 
