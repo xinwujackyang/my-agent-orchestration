@@ -30,12 +30,13 @@ The Orchestrator picks the lightest route that covers each message.
 
 | You say | Route | Approval |
 | --- | --- | --- |
+| A message starting with `quick`, for example “quick: skip the cache in `PriceAll`; test: `ctest --test-dir build -R Barrier`” | Implementer makes the edit (at most 3 files and 100 lines) and runs your one command. No plan, tracker or review. Failures are reported, not fixed | None |
 | A build or test command, for example “Rebuild and run the tests in the tracker” | Implementer runs the commands in place, without editing files or reading other code, and reports the output | None |
 | One specific edit, for example “Change the cap from 100 to 200” or “Fix finding 2 as Validator suggests” | Implementer makes the edit, then Validator reviews just that edit in Phase 1. Add “no review” to skip the review | Your message |
 | New behavior, a migration, an optimization, or a change to numerical behavior or an interface | The full workflow with [two approval checkpoints](#the-two-approval-checkpoints) | The plan, then the cases |
 | A question about the code or the work so far | The Orchestrator answers, asking Planner when it needs new reading | None |
 
-A single edit takes the short route only when it stays within the approved plan's behavior, interfaces, numerical conventions and acceptance criteria. When a message could fit two routes, the Orchestrator asks you which you mean.
+Only your `quick` prefix selects the quick route; the Orchestrator never picks it on its own. `quick` without an edit just runs the command. If the edit would exceed the limit or needs a decision from you, Implementer stops before editing. After a failure, reply “fix it” to stay on the quick route. A single edit without `quick` takes the short route only when it stays within the approved plan's behavior, interfaces, numerical conventions and acceptance criteria. When a message could fit two routes, the Orchestrator asks you which you mean.
 
 ## The task tracker
 

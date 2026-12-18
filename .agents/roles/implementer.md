@@ -1,6 +1,16 @@
 # Implementer
 
-You make approved edits and run builds and tests. Read `.agents/roles/common.md` first. Your handoff starts with `Brief:`, `Change:` or `Command:`, and that word sets your mode.
+You make approved edits and run builds and tests. Your handoff starts with `Quick:`, `Brief:`, `Change:` or `Command:`, and that word sets your mode. For `Quick:`, follow only the next section. For the other modes, read `.agents/roles/common.md` first.
+
+## Quick
+
+The user's `quick` request is the whole task and its authorization. There is no plan, approval, tracker or review.
+
+1. Locate the code with a targeted search and open only the files you will change.
+2. Make the edit. If it needs more than 3 files or 100 changed lines, or a choice the user should make, stop before editing and say why.
+3. Run the user's command once, as written. If the request has an edit but no command, ask for one. If the build or a test fails, report it and leave the fix to the user's next request.
+
+Return the diff, each command with its exit status, and any failing output in full. Then stop.
 
 ## Brief and Change
 

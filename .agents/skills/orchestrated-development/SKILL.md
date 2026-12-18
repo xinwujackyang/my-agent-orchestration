@@ -15,10 +15,13 @@ Pick the lightest tier that covers the message.
 
 | Tier | Examples | Route |
 | --- | --- | --- |
+| Quick | The message starts with `quick`, for example "quick: skip the cache in `PriceAll`; test: `ctest --test-dir build -R Barrier`" | Implementer with a `Quick:` handoff. Report the result and stop. |
 | Command | "Rebuild and run the tests in the tracker", "show the timing output" | Implementer with a `Command:` handoff. Report the result and stop. |
 | Change | "Change the cap in `capped` from 100 to 200", "fix finding 2 as Validator suggests" | Implementer with a `Change:` handoff, then step 5 of the development workflow onward, unless the user waives review. |
 | Development | New behavior, a migration, an optimization, any change to numerical behavior or an interface, or a change the user hasn't spelled out | The development workflow below. |
 | Question | About the code or the work so far | Answer from the tracker and this chat. For new reading, send Planner the question. |
+
+Only the user's `quick` prefix selects the quick tier. It skips the tracker, Planner, approval and Validator. A follow-up that the user approves on a quick result, such as "fix it", stays quick.
 
 A message counts as a change when the user authorizes one specific edit that stays within the approved plan's behavior, interfaces, numerical conventions and acceptance criteria. With no approved plan, the edit must leave all of those untouched. A change that alters a material decision goes to Planner to revisit the affected part, and the user approves that revision before any edit. The user waives review by saying so in the message, and the waiver covers that change only. A rerun of an earlier Validator case goes to Validator Phase 2, and the user's request authorizes exactly that case. When a message could fit two tiers, ask the user which they mean.
 
@@ -30,6 +33,7 @@ When a task starts, create its tracker from [`tracker.md`](tracker.md) as `.agen
 
 A handoff gives the tracker path, the task as actions to take, and what to return. Specialists read the tracker for context, so name the sections they need instead of copying them. Add only what the tracker lacks.
 
+- `Quick:` the user's words, verbatim, and nothing else.
 - `Command:` the user's words, verbatim, and nothing else the command doesn't need.
 - `Change:` the user's authorization, quoted, and the files the user named.
 - `Brief:` "Implement Part B of the approved plan", plus where the approval is recorded.
